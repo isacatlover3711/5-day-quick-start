@@ -309,7 +309,9 @@ function selectOption(q, val) {
 }
 
 // ─── Email capture ───────────────────────────────────────
-const ZOHO_FLOW_WEBHOOK = 'https://flow.zoho.com/858601983/flow/webhook/incoming?zapikey=1001.fe7e4116f0575274b8b5354946941d38.75fbc1c106d1416e6ebba2e9fc0a0fc8&isdebug=false';
+// Make.com webhook → Notion Quiz Leads database
+// Webhook created 2026-05-09. Replace if Make scenario URL ever changes.
+const QUIZ_WEBHOOK = 'https://hook.us2.make.com/hir92tq2ruh6qhq0tbdii52vjsayaxe0';
 
 async function captureEmail() {
   const email = document.getElementById('email-input').value.trim();
@@ -340,11 +342,12 @@ async function captureEmail() {
   localStorage.setItem('mt-leads', JSON.stringify(leads));
 
   try {
-    // Send as URL params to avoid CORS body-stripping
-    const params = new URLSearchParams(payload);
-    await fetch(ZOHO_FLOW_WEBHOOK + '&' + params.toString(), {
-      method: 'GET',
-      mode: 'no-cors'
+    // POST to Make.com webhook → Notion. mode:'no-cors' is fine for fire-and-forget.
+    await fetch(QUIZ_WEBHOOK, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     });
   } catch(e) {
     // Local backup already saved above
